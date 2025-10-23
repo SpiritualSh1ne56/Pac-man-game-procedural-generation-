@@ -13,7 +13,7 @@ class Game(pyglet.window.Window):
         r, g, b, a = Settings.BACKGROUND_COLOR
         pyglet.gl.glClearColor(r/255.0, g/255.0, b/255.0, a/255.0)
 
-        # Позиция окна (если поддерживается ОС)
+        # Позиция окна
         try:
             self.set_location(Settings.WINDOW_X, Settings.WINDOW_Y)
         except Exception:
@@ -45,9 +45,7 @@ class Game(pyglet.window.Window):
     def on_key_press(self, symbol, modifiers):
         if symbol == pyglet.window.key.ESCAPE:
             pyglet.app.exit()
-        # Поддерживаем и SPACE, и P для совместимости с raylib-методичкой
         if symbol in (pyglet.window.key.P,):
-            # Тоггл между меню и паузой (демо-поведение, чтобы не ломать привычки)
             self.switch_scene("pause" if isinstance(self.current_scene, MenuScene) else "menu")
             return
         self.current_scene.process_key_event(symbol, modifiers)
@@ -60,8 +58,6 @@ class Game(pyglet.window.Window):
         pyglet.app.run()
 
     def switch_scene(self, scene_name: str):
-        # При смене сцены оставляем общий batch (чтобы не мигало), но чистим его содержимое
-        # Ученики могут заменить стратегию на «batch-на-сцену», если нужно.
         self.batch = pyglet.graphics.Batch()
         new_scene = self.scenes[scene_name](self)
         self.current_scene = new_scene
