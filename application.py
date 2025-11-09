@@ -9,29 +9,24 @@ from settings import Settings
 class Game(pyglet.window.Window):
     def __init__(self):
         super().__init__(Settings.WIDTH, Settings.HEIGHT, caption=Settings.CAPTION, vsync=True)
-        # Применяем фон из настроек
         r, g, b, a = Settings.BACKGROUND_COLOR
         pyglet.gl.glClearColor(r/255.0, g/255.0, b/255.0, a/255.0)
 
-        # Позиция окна
         try:
             self.set_location(Settings.WINDOW_X, Settings.WINDOW_Y)
         except Exception:
             pass
 
-        # Общий batch для сцены
         self.batch = pyglet.graphics.Batch()
 
-        # Ввод мыши
         self.mouse_state = pyglet.window.mouse.MouseStateHandler()
         self.push_handlers(self.mouse_state) 
 
-        # Карта сцен
+        # Здесь можно менять сцены (Ctrl + ПКМ по объекту класса)
         self.scenes = {
             "menu": MenuScene,
             "pause": PauseScene,
         }
-        # Текущая сцена
         self.current_scene = self.scenes["menu"](self)
         self.current_scene.activate()
 
