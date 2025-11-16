@@ -4,6 +4,7 @@ from pyglet import shapes
 from scenes.menu import MenuScene
 from scenes.pause import PauseScene
 from settings import Settings
+from scenes.game import GameScene
 
 
 class Game(pyglet.window.Window):
@@ -26,6 +27,7 @@ class Game(pyglet.window.Window):
         self.scenes = {
             "menu": MenuScene,
             "pause": PauseScene,
+            "game": GameScene,
         }
         self.current_scene = self.scenes["menu"](self)
         self.current_scene.activate()
