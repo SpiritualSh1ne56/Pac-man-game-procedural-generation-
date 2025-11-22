@@ -29,7 +29,7 @@ class Game(pyglet.window.Window):
             "pause": PauseScene,
             "game": GameScene,
         }
-        self.current_scene = self.scenes["menu"](self)
+        self.current_scene = self.scenes["game"](self)
         self.current_scene.activate()
 
     def on_draw(self):

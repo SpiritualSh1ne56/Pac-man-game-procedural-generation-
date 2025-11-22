@@ -1,95 +1,77 @@
 import pyglet
-from settings import Settings
+from objects.figure import Rect
 from scenes.base import BaseScene
-
-WINDOW_WIDTH = Settings.WIDTH
-WINDOW_HEIGHT = Settings.HEIGHT
-TILE_SIZE = 32
-GRID_WIDTH = 16
-GRID_HEIGHT = 16
-WALL = 0
-VOID = 1
-SEED = 2
-
-
-class GameMap:
-    def init(self):
-        self.grid = []
-        self._create_map()
-
-    def _create_map(self):
-        # 0 - стена, 1 - пустота, 2 - зерно
-        template = [
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            [0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0],
-            [0, 2, 0, 0, 2, 0, 0, 2, 2, 0, 0, 2, 0, 0, 2, 0],
-            [0, 2, 0, 0, 2, 0, 0, 2, 2, 0, 0, 2, 0, 0, 2, 0],
-            [0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0],
-            [0, 2, 0, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0, 0, 2, 0],
-            [0, 2, 2, 2, 2, 0, 2, 2, 2, 2, 0, 2, 2, 2, 2, 0],
-            [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0],
-            [0, 0, 0, 0, 2, 0, 2, 2, 2, 2, 0, 2, 0, 0, 0, 0],
-            [0, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 2, 0],
-            [0, 2, 0, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0, 0, 2, 0],
-            [0, 2, 0, 0, 2, 0, 2, 2, 2, 2, 0, 2, 0, 0, 2, 0],
-            [0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0],
-            [0, 2, 0, 0, 2, 0, 0, 2, 2, 0, 0, 2, 0, 0, 2, 0],
-            [0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0],
-            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-        ]
-
-        self.grid = template.copy()
-
-    def get_tile_type(self, x, y): #Получить тип клетки
-        if 0 <= x < GRID_WIDTH and 0 <= y < GRID_HEIGHT:
-            return self.grid[y][x]
-        return WALL
-
-    def is_wall(self, x, y): #Является ли клетка стеной
-        return self.get_tile_type(x, y) == WALL
-
-    def check_collision(self, x, y): #Проверка коллизии со стеной ввод: координаты клетки, вывод - bool значение
-        return self.is_wall(x, y)
 
 
 class GameScene(BaseScene):
     def __init__(self, window):
-        super().__init__(WINDOW_WIDTH, WINDOW_HEIGHT, "Pec-men")
-        self.game_map = GameMap()
-        self.colors = {WALL: (0, 0, 255), VOID: (0, 0, 0), SEED: (255, 255, 255)}
-        self.batch = self.window.batch
-        self.tile_sprites = []
-        self._create_tile_sprites(window)
+        super().__init__(window)
 
-    def _create_tile_sprites(self, window):
-        for y in range(GRID_HEIGHT):
-            row_sprites = []
-            for x in range(GRID_WIDTH):
-                tile_type = self.game_map.grid[y][x]
-                color = self.colors[tile_type]
-                if tile_type == SEED:
-                    sprite = pyglet.shapes.Circle(
-                        x * TILE_SIZE + TILE_SIZE // 2,
-                        y * TILE_SIZE + TILE_SIZE // 2,
-                        3,
-                        color=color,
+        self.cell_size = 32
+        self.map_width = 16
+        self.map_height = 16
+
+        self.game_map = self.create_map()
+
+        self.map_elements = []
+        self.create_map_elements()
+
+    def create_map(self):
+        game_map = [
+            [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
+            [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2],
+            [2, 3, 2, 2, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2],
+            [2, 3, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 3, 2],
+            [2, 3, 2, 3, 2, 2, 2, 3, 3, 2, 2, 2, 3, 2, 3, 2],
+            [2, 3, 3, 3, 2, 1, 3, 3, 3, 3, 1, 2, 3, 3, 3, 2],
+            [2, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 3, 2],
+            [2, 3, 2, 3, 3, 3, 3, 1, 1, 3, 3, 3, 3, 2, 3, 2],
+            [2, 3, 2, 2, 2, 2, 3, 1, 1, 3, 2, 2, 2, 2, 3, 2],
+            [2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 3, 2],
+            [2, 3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2, 3, 2],
+            [2, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 3, 2],
+            [2, 3, 2, 2, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2],
+            [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2],
+            [2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2],
+            [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+        ]
+        return game_map
+
+    def create_map_elements(self):
+        start_x = (self.window.width - self.map_width * self.cell_size) // 2
+        start_y = (self.window.height - self.map_height * self.cell_size) // 2
+
+        for y in range(self.map_height):
+            for x in range(self.map_width):
+                cell_type = self.game_map[y][x]
+                pos_x = start_x + x * self.cell_size
+                pos_y = start_y + y * self.cell_size
+
+                if cell_type == 2:
+                    wall = Rect(
+                        x=pos_x, y=pos_y, width=self.cell_size, height=self.cell_size,
+                        color=(0, 0, 255, 255), batch=self.window.batch
+                    )
+                    self.map_elements.append(wall)
+                elif cell_type == 3:
+                    seed = Rect(
+                        x=pos_x + self.cell_size // 2 - 2, y=pos_y + self.cell_size // 2 - 2,
+                        width=4, height=4, color=(255, 255, 255, 255),
                         batch=self.window.batch
                     )
-                else:
-                    sprite = pyglet.shapes.Rectangle(
-                        x * TILE_SIZE,
-                        y * TILE_SIZE,
-                        TILE_SIZE,
-                        TILE_SIZE,
-                        color=color,
-                        batch=self.batch
-                    )
-                row_sprites.append(sprite)
-            self.tile_sprites.append(row_sprites)
+                    self.map_elements.append(seed)
 
     def activate(self):
-        self.clear()
-        self.batch.draw()
+        pass
 
-    def process_logic(dt):
+    def process_key_event(self, symbol, modifiers):
+        if symbol == pyglet.window.key.ESCAPE:
+            self.window.switch_scene("menu")
+        elif symbol == pyglet.window.key.P:
+            self.window.switch_scene("pause")
+
+    def process_mouse_event(self, x, y, button, modifiers):
+        pass
+
+    def process_logic(self, dt):
         pass
