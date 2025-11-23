@@ -22,11 +22,11 @@ class Pacman(pyglet.sprite.Sprite):
 
 class GameWindow(pyglet.window.Window):
     def __init__(self):
-        super().__init__(600, 400, "Pac - Man")
+        super().__init__(700, 400, "Pac - Man")
         image = pyglet.image.load('/home/s103/pacPrj/pacman-vorona/test_pacman/puc_man.png')
         self.batch = pyglet.graphics.Batch()
         self.ball = Pacman(image, self.batch)
-        self.text = pyglet.text.Label("Pac - Man", 100, 100, batch=self.batch)
+        self.text = pyglet.text.Label("Pac - Man", 300, 100, batch=self.batch)
 
         self.keys = pyglet.window.key.KeyStateHandler()
         self.push_handlers(self.keys)
@@ -42,6 +42,7 @@ class GameWindow(pyglet.window.Window):
 
     def run(self):
         pyglet.app.run()
+class buttons(pyglet.window.Window):
 
 
 if __name__ == "__main__":

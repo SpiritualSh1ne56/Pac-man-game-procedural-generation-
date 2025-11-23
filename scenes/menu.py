@@ -1,22 +1,34 @@
 import pyglet
 
+
 from objects.button import Button
 from objects.text import Text
 from objects.figure import Circle
 from scenes.base import BaseScene
 
+#from pyglet import resource, font
 
+#resource.add_font('action_man.ttf')
+#action_man = font.load('Action Man')
 class MenuScene(BaseScene):
     def __init__(self, window):
         super().__init__(window)
         self.label = Text(
-            "Menu", x=50, y=10, font_name="Times New Roman", font_size=36,
+            "PAC -MAN", x=400, y=700, font_name="Atari Kids", font_size=36,
             color=(255, 255, 255, 255), batch=self.window.batch
         )
-        self.push_button = Button(70, 100, "Hello", batch=self.window.batch)
+        self.push_button1 = Button(400, 200, "Start", batch=self.window.batch)
+        self.push_button2 = Button(400, 130, "Settings", batch=self.window.batch)
+        self.push_button3 = Button(400, 60, "Quit", batch=self.window.batch)
         self.ball = Circle(x=50, y=400, radius=50, color=(255, 0, 0), batch=self.window.batch)
+        self.ball1 = Circle(x=50, y=400, radius=8, color=(255, 255, 255), batch=self.window.batch)
+        self.ball2 = Circle(x=200, y=300, radius=8, color=(255, 255, 255), batch=self.window.batch)
+        self.ball3 = Circle(x=70, y=100, radius=8, color=(255, 255, 255), batch=self.window.batch)
+        self.ball4 = Circle(x=150, y=500, radius=8, color=(255, 255, 255), batch=self.window.batch)
         self.speed = 120  # px/s
 
+    def edit_config(self):
+        pass
     def activate(self):
         self.ball.set_position(50, 400)
 
@@ -24,8 +36,20 @@ class MenuScene(BaseScene):
         if symbol in (pyglet.window.key.SPACE, pyglet.window.key.P):
             self.window.switch_scene("pause")
 
-    def process_mouse_event(self, x, y, button, modifiers):
-        if button == pyglet.window.mouse.LEFT and self.push_button.inside_button(x, y):
+    def process_mouse_event(self, x, y, button1, modifiers):
+        if button1 == pyglet.window.mouse.LEFT and self.push_button1.inside_button(x, y):
+
+            print("Кнопка нажата")
+
+
+    def process_mouse_event(self, x, y, button2, modifiers):
+        if button2 == pyglet.window.mouse.LEFT and self.push_button2.inside_button(x, y):
+            self.edit_config()
+            print("Кнопка нажата")
+
+    def process_mouse_event(self, x, y, button3, modifiers):
+        if button3 == pyglet.window.mouse.LEFT and self.push_button3.inside_button(x, y):
+            self.window.close()
             print("Кнопка нажата")
 
     def process_logic(self, dt: float):
