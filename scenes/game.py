@@ -75,3 +75,9 @@ class GameScene(BaseScene):
 
     def process_logic(self, dt):
         pass
+
+    def is_wall(self, x, y):
+        if self.game_map[x][y]==2:
+            return True
+        else:
+            return False
