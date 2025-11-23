@@ -1,6 +1,7 @@
 import pyglet
 from objects.figure import Rect
 from scenes.base import BaseScene
+from objects.enemy import Ghost
 
 
 class GameScene(BaseScene):
@@ -15,6 +16,8 @@ class GameScene(BaseScene):
 
         self.map_elements = []
         self.create_map_elements()
+
+        self.ghost = Ghost(1, 1, [200] * 3, self.window.batch)
 
     def create_map(self):
         game_map = [
@@ -62,7 +65,7 @@ class GameScene(BaseScene):
                     self.map_elements.append(seed)
 
     def activate(self):
-        pass
+
 
     def process_key_event(self, symbol, modifiers):
         if symbol == pyglet.window.key.ESCAPE:
@@ -74,7 +77,8 @@ class GameScene(BaseScene):
         pass
 
     def process_logic(self, dt):
-        pass
+        pacman_pos = [len(self.game_map) - 2, len(self.game_map) - 2]
+        self.ghost.update(dt, self.game_map, pacman_pos)
 
     def is_wall(self, x, y):
         if self.game_map[x][y]==2:

@@ -3,6 +3,7 @@ from pyglet import shapes
 
 from scenes.menu import MenuScene
 from scenes.pause import PauseScene
+from scenes.test_ghost import GhostScene
 from settings import Settings
 from scenes.game import GameScene
 
@@ -27,9 +28,9 @@ class Game(pyglet.window.Window):
         self.scenes = {
             "menu": MenuScene,
             "pause": PauseScene,
-            "game": GameScene,
+            "ghost": GhostScene,
         }
-        self.current_scene = self.scenes["game"](self)
+        self.current_scene = self.scenes["ghost"](self)
         self.current_scene.activate()
 
     def on_draw(self):
